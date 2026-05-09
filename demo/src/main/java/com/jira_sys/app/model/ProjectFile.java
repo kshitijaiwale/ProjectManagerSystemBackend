@@ -29,9 +29,8 @@ public class ProjectFile {
     @JoinColumn(name = "project_id", nullable = false, updatable = false)
     private Project project;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "uploaded_by", nullable = false, updatable = false)
-    private User uploadedBy;
+    @Column(nullable = false,updatable = false)
+    private Long uploadedBy;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -41,7 +40,7 @@ public class ProjectFile {
 
     protected ProjectFile() {}
 
-    public ProjectFile(String fileName, String fileUrl, String fileType, Project project, User uploadedBy) {
+    public ProjectFile(String fileName, String fileUrl, String fileType, Project project, Long uploadedBy) {
         if (fileName == null || fileName.isBlank()) {
             throw new IllegalArgumentException("File name cannot be empty");
         }
@@ -107,7 +106,7 @@ public class ProjectFile {
         return project;
     }
 
-    public User getUploadedBy() {
+    public Long getUploadedBy() {
         return uploadedBy;
     }
 

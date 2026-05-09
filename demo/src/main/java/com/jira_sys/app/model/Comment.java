@@ -24,9 +24,8 @@ public class Comment {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false, updatable = false)
-    private User author;
+    
+    private Long authorId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false, updatable = false)
@@ -36,16 +35,16 @@ public class Comment {
 
     protected Comment() {}
 
-    public Comment(String content, User author, Task task) {
+    public Comment(String content, Long authorId, Task task) {
         if (content == null || content.isBlank()) {
             throw new IllegalArgumentException("Content cannot be empty");
         }
-        if (author == null || task == null) {
+        if (authorId == null || task == null) {
             throw new IllegalArgumentException("Author and Task are required");
         }
 
         this.content = content;
-        this.author = author;
+        this.authorId = authorId;
         this.task = task;
     }
 
@@ -57,8 +56,8 @@ public class Comment {
         return content;
     }
 
-    public User getAuthor() {
-        return author;
+    public Long getAuthorId() {
+        return authorId;
     }
 
     public Task getTask() {

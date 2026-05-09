@@ -30,9 +30,8 @@ public class TaskAttachment {
     @JoinColumn(name = "task_id", nullable = false, updatable = false)
     private Task task;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "uploaded_by", nullable = false, updatable = false)
-    private User uploadedBy;
+    @Column(nullable = false,updatable = false)
+    private Long  uploadedBy;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime uploadedAt;

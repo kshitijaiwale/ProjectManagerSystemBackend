@@ -32,21 +32,17 @@ public class Task {
     @Column(nullable = false)
     private Priority priority;
 
-    @ManyToMany
-    @JoinTable(
-        name = "task_assignees",
-        joinColumns = @JoinColumn(name = "task_id"),
-        inverseJoinColumns = @JoinColumn(name = "user_id")
-    )
-    private List<User> assignees = new ArrayList<>();
+    @ElementCollection
+    @CollectionTable(name = "task_assignees", joinColumns = @JoinColumn(name = "task_id"))
+    @Column(name = "user_id")
+    private List<Long> assignees = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false, updatable = false)
     private Project project;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by", nullable = false, updatable = false)
-    private User createdBy;
+    @Column(nullable = false, updatable = false)
+    private Long createdBy;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -56,9 +52,16 @@ public class Task {
 
     private LocalDate dueDate;
 
-    protected Task() {}
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TaskAttachment> attachments = new ArrayList<>();
 
-    public Task(String title, String description, Project project, User createdBy) {
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comment> comments = new ArrayList<>();
+
+    protected Task() {
+    }
+
+    public Task(String title, String description, Project project, Long createdBy) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Title cannot be empty");
         }
@@ -75,7 +78,7 @@ public class Task {
         this.priority = Priority.LOW;
 
         project.addTask(this);
-        createdBy.addCreatedTask(this);
+
     }
 
     @PrePersist
@@ -134,20 +137,22 @@ public class Task {
         this.priority = priority;
     }
 
-    public List<User> getAssignees() {
+    public List<Long> getAssignees() {
         return List.copyOf(assignees);
     }
 
-    public void addAssignee(User user) {
-        if (user == null) return;
+    public void addAssignee(Long userId) {
+        if (userId == null)
+            return;
 
-        if (assignees.contains(user)) return;
+        if (assignees.contains(userId))
+            return;
 
-        assignees.add(user);
+        assignees.add(userId);
     }
 
-    public void removeAssignee(User user) {
-        assignees.remove(user);
+    public void removeAssignee(Long userId) {
+        assignees.remove(userId);
     }
 
     public Project getProject() {
@@ -158,7 +163,7 @@ public class Task {
         this.project = project;
     }
 
-    public User getCreatedBy() {
+    public Long getCreatedBy() {
         return createdBy;
     }
 
@@ -176,5 +181,33 @@ public class Task {
 
     public void changeDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
+    }
+
+    public List<TaskAttachment> getAttachments() {
+        return List.copyOf(attachments);
+    }
+
+    public void addAttachment(TaskAttachment attachment) {
+        if (attachment == null)
+            return;
+        attachments.add(attachment);
+    }
+
+    public void removeAttachment(TaskAttachment attachment) {
+        attachments.remove(attachment);
+    }
+
+    public List<Comment> getComments() {
+        return List.copyOf(comments);
+    }
+
+    public void addComment(Comment comment) {
+        if (comment == null)
+            return;
+        comments.add(comment);
+    }
+
+    public void removeComment(Comment comment) {
+        comments.remove(comment);
     }
 }

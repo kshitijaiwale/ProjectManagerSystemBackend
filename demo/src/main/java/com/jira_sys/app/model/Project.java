@@ -19,9 +19,8 @@ public class Project {
     @NotBlank
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
-    private User owner;
+    @Column(nullable = false, updatable = false)
+    private Long ownerId;
 
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProjectMember> members = new ArrayList<>();
@@ -38,20 +37,24 @@ public class Project {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    protected Project() {}
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectFile> files = new ArrayList<>();
 
-    public Project(String name, User owner, String description) {
+    protected Project() {
+    }
+
+    public Project(String name, Long ownerId, String description) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Project name cannot be empty");
         }
-        if (owner == null) {
+        if (ownerId == null) {
             throw new IllegalArgumentException("Owner is required");
         }
 
         this.name = name;
-        this.owner = owner;
+        this.ownerId = ownerId;
         this.description = description;
-        owner.addProjectOwned(this);
+
     }
 
     @PrePersist
@@ -80,10 +83,6 @@ public class Project {
         this.name = name;
     }
 
-    public User getOwner() {
-        return owner;
-    }
-
     public String getDescription() {
         return description;
     }
@@ -101,7 +100,8 @@ public class Project {
     }
 
     public void addMember(ProjectMember pm) {
-        if (pm == null) return;
+        if (pm == null)
+            return;
         members.add(pm);
     }
 
@@ -110,7 +110,8 @@ public class Project {
     }
 
     public void addTask(Task task) {
-        if (task == null) return;
+        if (task == null)
+            return;
         tasks.add(task);
         task.assignProject(this);
     }
@@ -126,4 +127,23 @@ public class Project {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public Long getOwnerId() {
+        return ownerId;
+    }
+
+    public List<ProjectFile> getFiles() {
+        return List.copyOf(files);
+    }
+
+    public void addFile(ProjectFile file) {
+        if (file == null)
+            return;
+        files.add(file);
+    }
+
+    public void removeFile(ProjectFile file) {
+        files.remove(file);
+    }
+
 }

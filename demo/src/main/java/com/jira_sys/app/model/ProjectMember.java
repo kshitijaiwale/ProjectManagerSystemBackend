@@ -17,9 +17,9 @@ public class ProjectMember {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false, updatable = false)
-    private User user;
+   
+    @Column(nullable=false,updatable = false)
+    private Long userId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false, updatable = false)
@@ -34,19 +34,18 @@ public class ProjectMember {
 
     protected ProjectMember() {}
 
-    public ProjectMember(User user, Project project, ProjectRole role) {
-        if (user == null || project == null) {
+    public ProjectMember(Long userId, Project project, ProjectRole role) {
+        if (userId == null || project == null) {
             throw new IllegalArgumentException("User and Project are required");
         }
         if (role == null) {
             throw new IllegalArgumentException("Role is required");
         }
 
-        this.user = user;
+        this.userId = userId;
         this.project = project;
         this.role = role;
 
-        user.addMembership(this);
         project.addMember(this);
     }
 
@@ -59,8 +58,8 @@ public class ProjectMember {
         return id;
     }
 
-    public User getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
 
     public Project getProject() {

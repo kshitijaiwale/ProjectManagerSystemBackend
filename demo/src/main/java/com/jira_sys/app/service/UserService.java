@@ -4,6 +4,7 @@ import com.jira_sys.app.dto.UserDTO;
 import com.jira_sys.app.model.User;
 import com.jira_sys.app.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,26 +16,26 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public UserDTO registerUser(String email, String password, String name) {
         if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("User already exists");
         }
+
         User user = new User(email, passwordEncoder.encode(password), name);
-        User savedUser = userRepository.save(user);
-        return mapToDTO(savedUser);
+        return mapToDTO(userRepository.save(user));
     }
 
     public UserDTO login(String email, String password) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        
-        if (!passwordEncoder.matches(password,user.getPassword())) {
+
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
-        
+
         return mapToDTO(user);
     }
 
@@ -48,6 +49,15 @@ public class UserService {
         return userRepository.findAll().stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void deleteUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw new RuntimeException("User not found");
+        }
+
+        userRepository.deleteById(id);
     }
 
     private UserDTO mapToDTO(User user) {

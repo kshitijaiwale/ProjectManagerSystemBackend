@@ -1,8 +1,6 @@
 package com.jira_sys.app.model;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 import com.jira_sys.app.config.SystemRole;
 
@@ -41,19 +39,8 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "owner", fetch = FetchType.LAZY)
-    private List<Project> projectsOwned = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    private List<ProjectMember> projectMemberships = new ArrayList<>();
-
-    @OneToMany(mappedBy = "createdBy", fetch = FetchType.LAZY)
-    private List<Task> createdTasks = new ArrayList<>();
-
-    @ManyToMany(mappedBy = "assignees")
-    private List<Task> assignedTasks = new ArrayList<>();
-
-    protected User() {}
+    protected User() {
+    }
 
     public User(String email, String password, String name) {
         if (email == null || email.isBlank()) {
@@ -122,34 +109,6 @@ public class User {
             throw new IllegalArgumentException("Role cannot be null");
         }
         this.role = role;
-    }
-
-    public List<Project> getProjectsOwned() {
-        return List.copyOf(projectsOwned);
-    }
-
-    public List<ProjectMember> getProjectMemberships() {
-        return List.copyOf(projectMemberships);
-    }
-
-    public List<Task> getCreatedTasks() {
-        return List.copyOf(createdTasks);
-    }
-
-    public List<Task> getAssignedTasks() {
-        return List.copyOf(assignedTasks);
-    }
-
-    public void addProjectOwned(Project project) {
-        this.projectsOwned.add(project);
-    }
-
-    public void addMembership(ProjectMember pm) {
-        this.projectMemberships.add(pm);
-    }
-
-    public void addCreatedTask(Task task) {
-        this.createdTasks.add(task);
     }
 
     public LocalDateTime getCreatedAt() {
